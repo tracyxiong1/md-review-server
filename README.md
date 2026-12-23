@@ -4,158 +4,77 @@ English | [简体中文](./README-zh.md)
 
 [![npm version](https://badgen.net/npm/v/md-review-server)](https://www.npmjs.com/package/md-review-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
-[![GitHub](https://img.shields.io/badge/GitHub-md--review--server-black.svg)](https://github.com/tracyxiong1/md-review-server)
 
-Review Codex-generated Markdown like a pull request.
+Review Markdown beside your Codex chat. Select passages, leave comments, then ask Codex to reply to each one and write a new draft. The original stays intact. Comments live in a local `.reviews/` directory.
 
-`md-review-server` is a visual Markdown review tool for Codex users and local document authors. It provides browser-based previews, document outlines, inline comments, threaded replies, version comparisons, and the bundled `markdown-review-loop` skill for a local review loop:
+[![Review a Code Agent design in Codex and comment on retries and recovery](./assets/readme-showcase/en/cover.png)](./assets/readme-showcase/en/review.mp4?raw=true)
 
-```text
-comment -> revise -> review again
-```
+[Watch the 40-second recording (MP4, English captions)](./assets/readme-showcase/en/review.mp4) · [Read the Code Agent design in Chinese](./demo/code-agent.v1.md)
 
-## Demo
+## Review a technical design in Codex
 
-### Codex review loop
+How many times should an agent retry a failing test? If it stops after writing a patch, how can it avoid applying the same change twice? Try reviewing these two decisions in the nine-section sample design.
 
-Start a review from Codex, leave focused comments in the browser, then let Codex read those comments, generate the next version, and write back the results:
-
-![Codex Markdown review loop demo](./assets/readme-showcase/codex-review-loop-demo.gif)
-
-### Document navigation and version comparison
-
-Navigate long documents with an outline, inspect Mermaid diagrams, browse versions, and compare changes in unified or split diff views:
-
-![md-review-server workbench demo](./assets/readme-showcase/review-workbench-demo.gif)
-
-## Use cases
-
-- Review technical designs, README files, architecture notes, postmortems, and other Markdown drafts.
-- Select exact passages in the browser and leave localized feedback.
-- Let Codex read the comments, generate the next document version, and continue the review loop.
-- Navigate long documents with the outline and inspect complex Mermaid diagrams in a dedicated viewer.
-
-## Features
-
-### Reading and navigation
-
-- Preview `.md`, `.markdown`, and `.mdx` files with syntax highlighting and Mermaid rendering.
-- Display remote images and local images resolved relative to the current Markdown file.
-- Generate a responsive H1-H6 outline with jump navigation, active-section tracking, and long-title tooltips.
-- Use single-file mode or directory mode with file search, comment summaries, and version history.
-- Group related files such as `guide.md`, `guide.v1.md`, and `guide.v2.md` into one version series.
-- Switch between Preview and Diff, with both unified and side-by-side diff layouts.
-- Use consistent light and dark themes across documents, code blocks, Mermaid diagrams, diffs, and comments.
-
-### Comments and iterative review
-
-- Create comments on selected text while preserving line numbers, selection offsets, and nearby context.
-- Manage feedback through `Open`, `Done`, and `All` views, with editing, deletion, copying, and jump-to-content actions.
-- Add replies from `Codex` or `You`; replying to a completed comment reopens it for the next review round.
-- Show where comments from the previous version were addressed in the new version.
-- Persist comments and replies in `.reviews/*.review.json` sidecar files without modifying the Markdown source.
-
-### Mermaid diagram viewer
-
-- Render Mermaid diagrams inline and open them in a dedicated large-format viewer.
-- Fit diagrams to the viewport, zoom with buttons or double-click, drag to pan, and use mouse-wheel or trackpad gestures.
-- Use an accessible dialog with focus trapping, `Escape` to close, and focus restoration.
-
-### Codex review loop
-
-- Install, update, and diagnose the bundled `markdown-review-loop` skill.
-- Let Codex read open comments through the HTTP API and write back statuses, replies, and locations in the next version.
-- Generate a new versioned Markdown file for each revision while preserving earlier versions.
-- Run in read-only mode when comments must be disabled.
-- Keep the local server on `127.0.0.1` by default.
-
-## Quick start
-
-### Install the skill
-
-Ask Codex to install it:
-
-```text
-Install the skill from https://www.npmjs.com/package/md-review-server
-```
-
-Or install it manually:
+Install the [markdown-review-loop](./skills/markdown-review-loop/SKILL.md) skill once.
 
 ```sh
 npx -y md-review-server@latest skill install
+```
+
+**Open the draft.** Enter this in Codex, substituting your own Markdown file if you prefer.
+
+```text
+Use $markdown-review-loop to open demo/code-agent.v1.md
+```
+
+**Leave comments.** Use the outline to jump to each section. Select the passage, click **Comment**, add your feedback and click **Submit**.
+
+| Section                | Select in the sample | Suggested comment                                                 |
+| ---------------------- | -------------------- | ----------------------------------------------------------------- |
+| 6. Testing and retries | 继续尝试修复         | Retry the same error at most twice, then stop and report it.      |
+| 7. Recovery            | 重新执行上一步       | Check whether the patch was already applied before writing again. |
+
+**Hand off to Codex.** When the comment badge shows **2**, return to the chat and send `I’m done commenting.` The demo uses `评论完了`.
+
+![The handoff message in Codex beside section 7 and the count of two comments](./assets/readme-showcase/comments.png)
+
+**Check the revision.** Open `code-agent.v2.md` and click a green marker to read the comment and reply. Choose **Diff → Split** to compare the recovery logic side by side.
+
+![The new draft checks for an existing patch before repeating a write](./assets/readme-showcase/diff.png)
+
+<details>
+<summary>See the reply and version history</summary>
+
+![The green marker reveals how Codex addressed the retry limit](./assets/readme-showcase/resolved.png)
+
+Open the file sidebar and use **Versions** to revisit the original. For another round, comment on the new draft and tell Codex when you’re done.
+
+![Versions shows the current draft and the two completed comments on v1](./assets/readme-showcase/versions.png)
+
+</details>
+
+## Browser only
+
+```sh
+npx -y md-review-server@latest README.md
+```
+
+Replace `README.md` with `.` to browse the current directory and compare versions. The server listens on `127.0.0.1:3030` by default. Add `--no-analytics` to disable anonymous Umami analytics.
+
+## Reference
+
+<details>
+<summary>CLI options and skill management</summary>
+
+```sh
+npx -y md-review-server@latest demo --active-file demo/code-agent.v1.md
 npx -y md-review-server@latest skill doctor
+npx -y md-review-server@latest skill update
 ```
 
-### Start a review
+For a global install, run `npm install -g md-review-server`, then `md-review-server [file or directory]`. Omit the path to open the current directory. Preview `.md`, `.markdown`, and `.mdx` files with local images, highlighted code, and Mermaid diagrams. Expand a diagram to zoom and pan.
 
-In Codex, enter:
-
-```text
-Use $markdown-review-loop to start a review loop for docs/example.md.
-```
-
-Codex opens the local review page. Select text in the browser and create comments.
-
-### Generate the next version
-
-After commenting, return to Codex and enter:
-
-```text
-I finished commenting. Read the comments and generate the next version.
-```
-
-Codex creates a new version, for example:
-
-```text
-example.v1.md -> example.v2.md
-```
-
-If the document needs another pass, comment on the new version and tell Codex:
-
-```text
-I added comments to the new version. Continue the review loop.
-```
-
-## Screenshots
-
-Directory mode combines Markdown files, version history, comment counts, and theme controls:
-
-![Directory-mode workbench](./assets/readme-showcase/workbench-preview.png)
-
-Comments stay anchored to the selected text and are managed from a compact side panel:
-
-![Inline comments panel](./assets/readme-showcase/comment-review.png)
-
-Diff mode compares the current document with its previous version and follows the active theme:
-
-![Dark-mode diff](./assets/readme-showcase/diff-dark.png)
-
-## Run the review server manually
-
-You can run the local server without the Codex skill:
-
-```sh
-npx -y md-review-server@latest docs --port 3030 --active-file docs/guide.md
-```
-
-Or install it globally:
-
-```sh
-npm install -g md-review-server
-md-review-server docs --port 3030
-```
-
-The server listens on `127.0.0.1` by default. Using `--host 0.0.0.0` prints a security warning when the server starts.
-
-## CLI usage
-
-```sh
-md-review-server [options]              # Browse Markdown files in the current directory
-md-review-server <file> [options]       # Preview one Markdown file
-md-review-server <directory> [options]  # Browse Markdown files in a directory
-```
-
-### Options
+Binding to `--host 0.0.0.0` exposes the server to the network without authentication.
 
 ```sh
 -p, --port <port>           Server port (default: 3030)
@@ -173,90 +92,26 @@ md-review-server <directory> [options]  # Browse Markdown files in a directory
 -v, --version               Show the version
 ```
 
-### Skill management
+</details>
 
-```sh
-md-review-server skill install          # Install the bundled skill
-md-review-server skill update           # Update the bundled skill
-md-review-server skill update --force   # Overwrite the installed copy
-md-review-server skill doctor           # Check the installed version and status
-```
+<details>
+<summary>Comment storage and anonymous analytics</summary>
 
-## Anonymous analytics
+When serving `demo`, the file `demo/.reviews/code-agent.v1.review.json` stores selections, surrounding text, comments, replies, and revision locations for that version. Statuses are `open`, `resolved`, `partially_resolved`, `unresolved`, and `ignored`.
 
-`md-review-server` uses Umami by default to measure anonymous page visits and document usage depth. Before sending page events, it rewrites the path to `/review`, clears the referrer, and uses fixed title and hostname values. Standard Umami screen-size and browser-language fields are still included.
+Disable analytics with `--no-analytics` or `MD_REVIEW_ANALYTICS=0`. Umami page events use `/review` by default, a fixed title and hostname, and an empty referrer. They include screen size and browser language. Filenames, local paths, document text, selections, comments, and content digests never go to Umami.
 
-The document lifecycle begins only after the first comment is created. Previewing a document does not create lifecycle state. The server generates a random UUID in `.reviews/<document>.document.json` and groups versioned files such as `.v1` and `.v2` under the same document. Renaming an ordinary file does not automatically preserve its document ID.
+With analytics enabled, the first comment creates `demo/.reviews/code-agent.md.document.json` with a random ID shared across versions. Preview alone creates no lifecycle file. These events send only the ID and the sequence numbers listed below. Failed events stay queued locally for retry.
 
-Only the following lifecycle events are sent to Umami:
+- `document_initialized` — first review, ID only
+- `document_opened` — at most once per 30 minutes, with `open_seq`
+- `document_revised` — new content version, with `revision_seq` and `round_seq`
+- `review_round_started` — first comment on a content version, with `revision_seq` and `round_seq`
 
-- `document_initialized`: the document enters review for the first time; sends only `document_id`
-- `document_opened`: one effective visit, counted at most once per 30-minute window; sends `document_id` and `open_seq`
-- `document_revised`: a previously unseen content version is detected; sends `document_id`, `revision_seq`, and `round_seq`
-- `review_round_started`: a content version receives its first comment; sends `document_id`, `revision_seq`, and `round_seq`
+</details>
 
-Markdown filenames, local paths, document content, comments, selected text, and content digests are never sent to Umami. Content digests remain local and are used only to recognize versions that have already been seen. Failed events remain in a local outbox until they are sent and acknowledged successfully.
-
-Disable anonymous analytics with:
-
-```sh
-md-review-server docs --no-analytics
-```
-
-Or use an environment variable:
-
-```sh
-MD_REVIEW_ANALYTICS=0 md-review-server docs
-```
-
-To use a self-hosted or different Umami website:
-
-```sh
-md-review-server docs \
-  --analytics-url https://cloud.umami.is/script.js \
-  --analytics-id your-website-id
-```
-
-## Advanced usage
-
-### Technical design
-
-See the [Codex Review Workbench technical design](./docs/codex-review-workbench-tech-design.md) for the current implementation direction and design decisions.
-
-### Versioned documents
-
-Directory mode groups Markdown files with the same base name and different version numbers:
-
-```text
-guide.md
-guide.v1.md
-guide.v2.md
-```
-
-Versions are sorted in descending order and marked with their current, reviewed, or historical status. `markdown-review-loop` creates new files instead of overwriting previous versions.
-
-### Review data
-
-The server stores review state next to the Markdown documents:
-
-```text
-docs/.reviews/guide.v2.review.json
-docs/.reviews/guide.md.document.json
-```
-
-The `.review.json` file stores comments for one document version, including source positions, selected text, nearby context, status, replies, and resolved locations in the next version. The `.document.json` file stores lifecycle state for the entire version series.
-
-Supported comment statuses:
-
-- `open`: waiting for Codex or additional user feedback
-- `resolved`: fully addressed
-- `partially_resolved`: only partly addressed
-- `unresolved`: could not be addressed
-- `ignored`: explicitly skipped
-
-When a user replies to a completed comment, the service sets it back to `open` for the next review round.
-
-### HTTP API
+<details>
+<summary>HTTP API</summary>
 
 | Method | Path                           | Purpose                                                 |
 | ------ | ------------------------------ | ------------------------------------------------------- |
@@ -274,7 +129,10 @@ When a user replies to a completed comment, the service sets it back to `open` f
 | POST   | `/api/document-analytics/sync` | Read pending sanitized lifecycle events                 |
 | POST   | `/api/document-analytics/ack`  | Acknowledge successfully delivered lifecycle events     |
 
-## Local development
+</details>
+
+<details>
+<summary>Development and releases</summary>
 
 ```sh
 pnpm install
@@ -284,13 +142,11 @@ pnpm build
 pnpm lint
 ```
 
-## Releases and changelog
-
-Changes are recorded in [CHANGELOG.md](./CHANGELOG.md).
+### Releases
 
 The project uses Release Please through GitHub Actions. Conventional commits merged into `main` are collected into a release PR that updates `package.json`, `.release-please-manifest.json`, and `CHANGELOG.md`. Merging that PR creates the GitHub Release and version tag, then publishes the package to npm.
 
-Common commit prefixes:
+Commit prefixes determine the version bump.
 
 - `feat:` creates a patch release before `1.0.0`, then a minor release
 - `fix:` creates a patch release
@@ -300,6 +156,6 @@ For a planned pre-1.0 milestone, add `Release-As: 0.10.0` to the commit body to 
 
 Pushing a `v*.*.*` tag manually still triggers npm publishing, but it does not update the changelog. Use the Release Please PR for normal releases.
 
-## License
+</details>
 
-[MIT](./LICENSE)
+[Technical design (Chinese)](./docs/codex-review-workbench-tech-design.md) · [CHANGELOG](./CHANGELOG.md) · [MIT](./LICENSE)
