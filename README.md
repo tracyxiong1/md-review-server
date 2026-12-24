@@ -7,9 +7,9 @@ English | [简体中文](./README-zh.md)
 
 Review Markdown beside your Codex chat. Select passages, leave comments, then ask Codex to reply to each one and write a new draft. The original stays intact. Comments live in a local `.reviews/` directory.
 
-[![Review a Code Agent design in Codex and comment on retries and recovery](./assets/readme-showcase/en/cover.png)](./assets/readme-showcase/en/review.mp4?raw=true)
+https://github.com/user-attachments/assets/024627e2-5257-4d3f-b0e6-359a0e38fcec
 
-[Watch the 40-second recording (MP4, English captions)](./assets/readme-showcase/en/review.mp4) · [Read the Code Agent design in Chinese](./demo/code-agent.v1.md)
+[Download the 40-second recording (MP4, English captions)](./assets/readme-showcase/en/review.mp4?raw=true)
 
 ## Review a technical design in Codex
 

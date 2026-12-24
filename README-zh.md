@@ -7,9 +7,9 @@
 
 在 Codex 内置浏览器里读 Markdown，选中原文写批注。告诉 Codex「评论完了」，它会逐条回复并生成新版。原稿保留，批注单独保存在本地 `.reviews/` 目录。
 
-[![在 Codex 中评审 Code Agent 实现方案，标注重试和中断恢复逻辑](./assets/readme-showcase/zh/cover.png)](./assets/readme-showcase/zh/review.mp4?raw=true)
+https://github.com/user-attachments/assets/774ab912-0c71-43ab-a8e9-885c5cffba24
 
-[观看 40 秒实录（MP4，中文字幕）](./assets/readme-showcase/zh/review.mp4) · [查看《Code Agent 实现方案》](./demo/code-agent.v1.md)
+[下载 40 秒实录（MP4，中文字幕）](./assets/readme-showcase/zh/review.mp4?raw=true)
 
 ## 在 Codex 里评审一份技术方案
 
